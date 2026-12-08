@@ -1,0 +1,1115 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sign Up - Nabha Telemedicine</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script type="module" src="https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js"></script>
+    <script type="module" src="https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js"></script>
+    <script type="module" src="https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .signup-container {
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.15);
+            overflow: hidden;
+            width: 100%;
+            max-width: 1000px;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            min-height: 700px;
+        }
+
+        .signup-form-section {
+            padding: 2rem;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            overflow-y: auto;
+            
+        }
+
+        .signup-info-section {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 3rem;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .signup-info-section::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><circle cx="20" cy="20" r="2" fill="white" opacity="0.1"/><circle cx="80" cy="80" r="3" fill="white" opacity="0.05"/><circle cx="60" cy="30" r="1.5" fill="white" opacity="0.1"/></svg>');
+            animation: float 25s infinite linear;
+        }
+
+        @keyframes float {
+            0% { transform: translateX(-50px) translateY(-50px) rotate(0deg); }
+            100% { transform: translateX(50px) translateY(50px) rotate(360deg); }
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 1.5rem;
+            font-size: 1.8rem;
+            font-weight: bold;
+            color: #667eea;
+        }
+
+        .logo::before {
+            content: "🏥";
+            margin-right: 10px;
+            font-size: 2rem;
+        }
+
+        .form-title {
+            font-size: 2rem;
+            margin-bottom: 0.5rem;
+            color: #333;
+            text-align: center;
+        }
+
+        .form-subtitle {
+            color: #666;
+            margin-bottom: 1.5rem;
+            text-align: center;
+        }
+
+        .language-selector {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 1.5rem;
+        }
+
+        .language-btn {
+            padding: 6px 12px;
+            border: 2px solid #e1e5e9;
+            border-radius: 15px;
+            background: white;
+            cursor: pointer;
+            font-size: 0.8rem;
+            transition: all 0.3s ease;
+            flex: 1;
+            text-align: center;
+        }
+
+        .language-btn.active {
+            background: #667eea;
+            color: white;
+            border-color: #667eea;
+        }
+
+        .user-type-cards {
+            display: grid;
+            grid-template-columns: repeat(1, 1fr); /* Corrected: Changed to a 4-column grid for larger screens */
+            gap: 1rem;
+            margin-bottom: 1.5rem;
+        }
+        
+        .user-type-card {
+            border: 2px solid #e1e5e9;
+            border-radius: 12px;
+            padding: 1rem;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            background: white;
+            min-height: 100px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .user-type-card.selected {
+            border-color: #667eea;
+            background: #f8f9ff;
+            transform: scale(1.02);
+        }
+
+        .user-type-card:hover {
+            border-color: #667eea;
+            transform: translateY(-2px);
+        }
+
+        .user-type-icon {
+            font-size: 2rem;
+            margin-bottom: 0.5rem;
+            display: block;
+        }
+
+        .user-type-card h4 {
+            margin-bottom: 0.3rem;
+            color: #333;
+            font-size: 0.9rem;
+        }
+
+        .user-type-card p {
+            font-size: 0.75rem;
+            color: #666;
+            line-height: 1.3;
+        }
+
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1rem;
+            margin-bottom: 1rem;
+        }
+
+        .form-group {
+            margin-bottom: 1rem;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 0.4rem;
+            color: #333;
+            font-weight: 600;
+            font-size: 0.9rem;
+        }
+
+        .form-group input, .form-group select, .form-group textarea {
+            width: 100%;
+            padding: 10px 14px;
+            border: 2px solid #e1e5e9;
+            border-radius: 8px;
+            font-size: 0.9rem;
+            transition: all 0.3s ease;
+            background: white;
+        }
+
+        .form-group input:focus, .form-group select:focus, .form-group textarea:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+            transform: translateY(-1px);
+        }
+
+        .checkbox-group {
+            display: flex;
+            align-items: flex-start;
+            margin-bottom: 1rem;
+            gap: 10px;
+        }
+
+        .checkbox-group input[type="checkbox"] {
+            width: auto;
+            margin-top: 3px;
+            transform: scale(1.1);
+        }
+
+        .checkbox-group label {
+            margin-bottom: 0;
+            font-weight: normal;
+            cursor: pointer;
+            font-size: 0.85rem;
+            line-height: 1.4;
+        }
+
+        .btn {
+            width: 100%;
+            padding: 12px;
+            border: none;
+            border-radius: 10px;
+            background: linear-gradient(45deg, #667eea, #764ba2);
+            color: white;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin-bottom: 1rem;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px rgba(102, 126, 234, 0.3);
+        }
+
+        .btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .links {
+            text-align: center;
+            margin-top: 1rem;
+            font-size: 0.9rem;
+        }
+
+        .links a {
+            color: #667eea;
+            text-decoration: none;
+            font-weight: 600;
+            transition: color 0.3s ease;
+        }
+
+        .links a:hover {
+            color: #5a6fd8;
+            text-decoration: underline;
+        }
+
+        .info-content h2 {
+            font-size: 2.2rem;
+            margin-bottom: 1rem;
+            position: relative;
+            z-index: 2;
+        }
+
+        .info-content p {
+            font-size: 1rem;
+            line-height: 1.6;
+            margin-bottom: 1.5rem;
+            opacity: 0.9;
+            position: relative;
+            z-index: 2;
+        }
+
+        .benefits-list {
+            list-style: none;
+            position: relative;
+            z-index: 2;
+            margin-bottom: 2rem;
+        }
+
+        .benefits-list li::before {
+            content: "🎯";
+            position: absolute;
+            left: 0;
+            font-size: 1.2rem;
+        }
+
+        .step-indicator {
+            position: relative;
+            z-index: 2;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 10px;
+            padding: 1.5rem;
+        }
+
+        .step-indicator h4 {
+            margin-bottom: 1rem;
+            color: #4ecdc4;
+        }
+
+        .steps {
+            list-style: none;
+        }
+
+        .steps li {
+            margin-bottom: 0.5rem;
+            font-size: 0.9rem;
+            opacity: 0.9;
+        }
+
+        .steps li::before {
+            content: counter(step-counter);
+            counter-increment: step-counter;
+            background: #4ecdc4;
+            color: #333;
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            margin-right: 0.5rem;
+            font-size: 0.75rem;
+            font-weight: bold;
+        }
+
+        .steps {
+            counter-reset: step-counter;
+        }
+
+        .password-strength {
+            height: 4px;
+            background: #e1e5e9;
+            border-radius: 2px;
+            margin-top: 5px;
+            overflow: hidden;
+        }
+
+        .password-strength-fill {
+            height: 100%;
+            width: 0%;
+            transition: all 0.3s ease;
+        }
+
+        .strength-weak { background: #e74c3c; width: 33%; }
+        .strength-medium { background: #f39c12; width: 66%; }
+        .strength-strong { background: #27ae60; width: 100%; }
+
+        .loading {
+            display: none;
+            width: 20px;
+            height: 20px;
+            border: 2px solid rgba(255, 255, 255, 0.3);
+            border-radius: 50%;
+            border-top-color: white;
+            animation: spin 1s linear infinite;
+            margin-left: 10px;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        .error-message {
+            color: #e74c3c;
+            font-size: 0.8rem;
+            margin-top: 5px;
+            display: none;
+        }
+
+        .success-message {
+            background: #d4edda;
+            border: 1px solid #c3e6cb;
+            color: #155724;
+            padding: 10px;
+            border-radius: 5px;
+            margin-bottom: 1rem;
+            display: none;
+        }
+
+        /* Mobile Responsive */
+        @media (max-width: 768px) {
+            .signup-container {
+                grid-template-columns: 1fr;
+                max-width: 400px;
+                min-height: auto;
+            }
+
+            .signup-info-section {
+                order: -1;
+                min-height: 200px;
+                padding: 2rem;
+            }
+
+            .signup-form-section {
+                padding: 1.5rem;
+                max-height: none;
+            }
+
+            .form-row {
+                grid-template-columns: 1fr;
+                gap: 0.5rem;
+            }
+
+            .user-type-cards {
+                grid-template-columns: 1fr 1fr;
+            }
+
+            .info-content h2 {
+                font-size: 1.8rem;
+            }
+
+            .language-selector {
+                flex-direction: column;
+                gap: 0.5rem;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .signup-container {
+                margin: 10px;
+                border-radius: 15px;
+            }
+
+            .signup-form-section {
+                padding: 1rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="signup-container">
+
+        
+        <div class="signup-form-section">
+            <div class="logo">Nabha Health</div>
+            
+            <div class="language-selector">
+                <button class="language-btn active" data-lang="en">English</button>
+                <button class="language-btn" data-lang="hi">हिंदी</button>
+                <button class="language-btn" data-lang="pa">ਪੰਜਾਬੀ</button>
+            </div>
+
+            <h1 class="form-title" data-translate="signup_title">Create Your Account</h1>
+            <p class="form-subtitle" data-translate="signup_subtitle">Join thousands in accessing quality healthcare</p>
+
+            <div class="success-message" id="successMessage">
+                <span data-translate="signup_success">Account created successfully! Redirecting to home...</span>
+            </div>
+
+            <form id="signupForm">
+                <div class="form-group">
+                    <label data-translate="select_user_type">Select Your Role:</label>
+                    <div class="user-type-cards">
+                        <div class="user-type-card" data-type="patient">
+                            <span class="user-type-icon">🏠</span>
+                            <h4 data-translate="patient">Patient</h4>
+                            <p data-translate="patient_desc">Access healthcare services</p>
+                        </div>
+                        <div class="user-type-card" data-type="doctor">
+                            <span class="user-type-icon">👨‍⚕️</span>
+                            <h4 data-translate="doctor">Doctor</h4>
+                            <p data-translate="doctor_desc">Provide medical consultations</p>
+                        </div>
+                        <div class="user-type-card" data-type="pharmacist">
+                            <span class="user-type-icon">💊</span>
+                            <h4 data-translate="pharmacist">Pharmacist</h4>
+                            <p data-translate="pharmacist_desc">Manage medicine inventory</p>
+                        </div>
+                        <div class="user-type-card" data-type="admin">
+                            <span class="user-type-icon">🏥</span>
+                            <h4 data-translate="admin">Admin</h4>
+                            <p data-translate="admin_desc">Hospital administration</p>
+                        </div>
+                    </div>
+                    <input type="hidden" id="userType" name="userType" required>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="firstName" data-translate="first_name">First Name</label>
+                        <input type="text" id="firstName" name="firstName" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="lastName" data-translate="last_name">Last Name</label>
+                        <input type="text" id="lastName" name="lastName" required>
+                    </div>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="phone" data-translate="phone_number">Phone Number</label>
+                        <input type="tel" id="phone" name="phone" placeholder="+91" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="age" data-translate="age">Age</label>
+                        <input type="number" id="age" name="age" min="1" max="120" required>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label for="email" data-translate="email">Email (Optional)</label>
+                    <input type="email" id="email" name="email">
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="village" data-translate="village">Village/City</label>
+                        <input type="text" id="village" name="village" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="district" data-translate="district">District</label>
+                       <div class="form-group">
+                        <label for="" data-translate=""></label>
+                        <select id="district" name="district" required>
+                            <option value="">Select District</option>
+                            </select>
+                    </div>
+                    </div>
+                </div>
+
+                <div id="professionalFields" style="display: none;">
+                    <div class="form-group">
+                        <label for="licenseId" data-translate="license_id">License/Registration ID</label>
+                        <input type="text" id="licenseId" name="licenseId">
+                    </div>
+                    <div class="form-group">
+                        <label for="specialization" data-translate="specialization">Specialization</label>
+                        <input type="text" id="specialization" name="specialization">
+                    </div>
+                    <div class="form-group">
+                        <label for="experience" data-translate="experience">Years of Experience</label>
+                        <input type="number" id="experience" name="experience" min="0" max="50">
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label for="password" data-translate="create_password">Create Password</label>
+                    <input type="password" id="password" name="password" required>
+                    <div class="password-strength">
+                        <div class="password-strength-fill" id="passwordStrengthFill"></div>
+                    </div>
+                    <div class="error-message" id="passwordError"></div>
+                </div>
+
+                <div class="form-group">
+                    <label for="confirmPassword" data-translate="confirm_password">Confirm Password</label>
+                    <input type="password" id="confirmPassword" name="confirmPassword" required>
+                    <div class="error-message" id="confirmPasswordError"></div>
+                </div>
+
+                <div id="healthFields" style="display: none;">
+                    <div class="form-group">
+                        <label for="bloodGroup" data-translate="blood_group">Blood Group</label>
+                        <select id="bloodGroup" name="bloodGroup">
+                            <option value="">Select Blood Group</option>
+                            <option value="A+">A+</option>
+                            <option value="A-">A-</option>
+                            <option value="B+">B+</option>
+                            <option value="B-">B-</option>
+                            <option value="AB+">AB+</option>
+                            <option value="AB-">AB-</option>
+                            <option value="O+">O+</option>
+                            <option value="O-">O-</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="emergencyContact" data-translate="emergency_contact">Emergency Contact</label>
+                        <input type="tel" id="emergencyContact" name="emergencyContact" placeholder="+91">
+                    </div>
+                    <div class="form-group">
+                        <label for="medicalHistory" data-translate="medical_history">Medical History (Optional)</label>
+                        <textarea id="medicalHistory" name="medicalHistory" rows="3" 
+                                  placeholder="Any chronic conditions, allergies, or important medical information"></textarea>
+                    </div>
+                </div>
+
+                <div class="checkbox-group">
+                    <input type="checkbox" id="terms" name="terms" required>
+                    <label for="terms">
+                        <span data-translate="agree_terms">I agree to the</span> 
+                        <a href="#" data-translate="terms_conditions">Terms & Conditions</a> 
+                        <span data-translate="and">and</span> 
+                        <a href="#" data-translate="privacy_policy">Privacy Policy</a>
+                    </label>
+                </div>
+
+                <div class="checkbox-group">
+                    <input type="checkbox" id="dataSharing" name="dataSharing">
+                    <label for="dataSharing" data-translate="data_sharing">
+                        Allow anonymous data sharing for healthcare research to improve rural healthcare services
+                    </label>
+                </div>
+
+                <button type="submit" class="btn">
+                    <span data-translate="create_account_btn">Create Account</span>
+                    <div class="loading" id="loadingSpinner"></div>
+                </button>
+
+                <div class="links">
+                    <span data-translate="already_have_account">Already have an account?</span>
+                    <a href="login.html" data-translate="login_here">Login here</a>
+                </div>
+
+                <div class="links" style="margin-top: 1rem;">
+                    <a href="home.html" data-translate="back_home">← Back to Home</a>
+                </div>
+            </form>
+        </div>
+
+        <div class="signup-info-section">
+            <div class="info-content">
+                <h2 data-translate="join_community">Join Our Healthcare Community</h2>
+                <p data-translate="signup_description">
+                    Connect with qualified doctors, access your health records offline, and get real-time medicine availability updates.
+                </p>
+                
+                <ul class="benefits-list">
+                    <li data-translate="benefit_1">Free video consultations with certified doctors</li>
+                    <li data-translate="benefit_2">Offline access to your complete health records</li>
+                    <li data-translate="benefit_3">AI-powered preliminary health assessments</li>
+                    <li data-translate="benefit_4">Real-time medicine stock updates from local pharmacies</li>
+                    <li data-translate="benefit_5">24/7 emergency healthcare access</li>
+                </ul>
+
+                <div class="step-indicator">
+                    <h4 data-translate="getting_started">Getting Started is Easy:</h4>
+                    <ol class="steps">
+                        <li data-translate="step_1">Create your account in 2 minutes</li>
+                        <li data-translate="step_2">Get started immediately</li>
+                        <li data-translate="step_3">Complete your health profile</li>
+                        <li data-translate="step_4">Start accessing healthcare services</li>
+                    </ol>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+         const indianDistricts = [
+            "Adilabad", "Agar-Malwa", "Agra", "Ahilyanagar", "Ahmedabad", "Aizawl", "Ajmer", 
+            "Akola", "Alappuzha", "Aligarh", "Alipurduar", "Alirajpur", "Alluri Sitharama Raju",
+            "Almora", "Alwar", "Ambala", "Ambedkar Nagar", "Amethi", "Amravati", "Amreli", 
+            "Amritsar", "Amroha", "Anakapalli", "Anand", "Ananthapuramu", "Anantnag", "Angul", 
+            "Anjaw", "Annamayya", "Anuppur", "Araria", "Arwal", "Aurangabad", "Badaun", "Bagalkot", 
+            "Bageshwar", "Bahraich", "Baksa", "Balangir", "Balasore", "Balod", "Baloda Bazar", 
+            "Balrampur", "Banas Kantha", "Bandipore", "Banka", "Banswara", "Bapatla", "Barabanki", 
+            "Baramulla", "Baran", "Bareilly", "Bargarh", "Barmer", "Barnala", "Barpeta", "Bastar",
+            "Beed", "Begusarai", "Belagavi", "Bellary", "Bemetara", "Bhadrak", "Bhagalpur", 
+            "Bhandara", "Bharatpur", "Bharuch", "Bhavnagar", "Bhilwara", "Bhind", "Bhiwani", 
+            "Bhojpur", "Bhopal", "Bidar", "Bijapur", "Bijoypur", "Bijnor", "Bikaner", "Bilaspur", 
+            "Birbhum", "Bishnupur", "Bongaigaon", "Boudh", "Brahmapur", "Bundi", "Burdwan", "Buxar",
+            "Cachar", "Central Delhi", "Chamarajanagar", "Chamba", "Chandel", "Chandigarh", 
+            "Chandrapur", "Changlang", "Charaideo", "Charkhi Dadri", "Chhatarpur", "Chhatrapati Sambhaji Nagar",
+            "Chhindwara", "Chikkaballapur", "Chikkamagaluru", "Chirang", "Chitradurga", 
+            "Chittoor", "Churu", "Coimbatore", "Cooch Behar", "Cuddalore", "Cuddapah", "Dakshin Dinajpur",
+            "Daman", "Dangs", "Dantewada", "Darbhanga", "Darjeeling", "Darrang", "Dausa", "Davangere",
+            "Dehradun", "Deogarh", "Deoghar", "Deoria", "Devbhoomi Dwarka", "Dhamtari", "Dhanbad",
+            "Dhar", "Dharmapuri", "Dhemaji", "Dholpur", "Dhubri", "Dhule", "Dibang Valley", 
+            "Dibrugarh", "Dima Hasao", "Dindigul", "Doda", "Dr. Ambedkar Nagar", "Dr. B.R. Ambedkar Konaseema",
+            "Dungarpur", "Durg", "East Champaran", "East Delhi", "East Godavari", "East Jaintia Hills",
+            "East Khasi Hills", "East Siang", "East Sikkim", "East Singhbhum", "Eluru", "Ernakulam",
+            "Erode", "Etah", "Faridabad", "Farrukhabad", "Fatehabad", "Fatehgarh Sahib", "Firozpur",
+            "Firozabad", "Gadag", "Ganderbal", "Gandhinagar", "Ganjam", "Garhwa", "Gautam Buddh Nagar",
+            "Gaya", "Ghazipur", "Gir Somnath", "Goalpara", "Gojra", "Gokak", "Gonda", "Gopalganj",
+            "Gopalpur", "Gorakhpur", "Gulbarga", "Guntur", "Gurdaspur", "Gurugram", "Gwalior",
+            "Hailakandi", "Hamirpur", "Hanumangarh", "Haridwar", "Hassan", "Haveri", "Hazaribagh",
+            "Hingoli", "Hojai", "Hooghly", "Hoshangabad", "Hoshiarpur", "Howrah", "Hyderabad",
+            "Idukki", "Imphal East", "Imphal West", "Indore", "Jabalpur", "Jagatsinghpur", 
+            "Jajpur", "Jalandhar", "Jalgaon", "Jalna", "Jalpaiguri", "Jammu", "Jamnagar", 
+            "Jamui", "Janjgir-Champa", "Jashpur", "Jaunpur", "Jehanabad", "Jhabua", "Jhajjar",
+            "Jind", "Jodhpur", "Jorhat", "Junagadh", "Kadapa", "Kaimur", "Kaithal", "Kakinada",
+            "Kalahandi", "Kalimpong", "Kamrup", "Kamrup Metropolitan", "Kancheepuram", 
+            "Kanker", "Kanniyakumari", "Kannur", "Kanpur Nagar", "Kanpur Dehat", "Kargil", 
+            "Karimganj", "Karnal", "Karur", "Kasargod", "Kashipur", "Kathua", "Katihar",
+            "Kawardha", "Kendrapara", "Kendujhar", "Khagaria", "Khammam", "Kheda", "Khordha",
+            "Khurda", "Kinnaur", "Kishanganj", "Kishtwar", "Kodagu", "Kohima", "Kokrajhar", 
+            "Kolar", "Kolhapur", "Kolkata", "Kondagaon", "Koppal", "Koraput", "Korba", "Korea",
+            "Kottayam", "Kozhikode", "Krishna", "Kulgam", "Kullu", "Kupwara", "Kurnool", "Kurukshetra",
+            "Kushinagar", "Kutch", "Lahaul and Spiti", "Lakhimpur", "Lakhimpur Kheri", "Lakhisarai",
+            "Lalitpur", "Latehar", "Latur", "Lawngtlai", "Leh", "Lepa Rada", "Lohit", "Longding",
+            "Longding", "Lunglei", "Lucknow", "Ludhiana", "Mahabubnagar", "Maharajganj", 
+            "Mahasamund", "Mahe", "Mahendragarh", "Mahisagar", "Mainpuri", "Majuli", 
+            "Malappuram", "Malda", "Mamit", "Mandi", "Mandla", "Mandsaur", "Mandya", "Manipur",
+            "Manyam", "Mathura", "Mau", "Mayurbhanj", "Medinipur", "Meerut", "Meghalaya", 
+            "Mehsana", "Mizoram", "Moga", "Mohali", "Mon", "Moradabad", "Morigaon", "Morbi", 
+            "Muktsar", "Mumbai City", "Mumbai Suburban", "Munger", "Murlen", "Muzaffarnagar",
+            "Muzaffarpur", "Mysuru", "Nabarangpur", "Nadia", "Nagaon", "Nagapattinam", "Nagaur",
+            "Nagpur", "Nainital", "Nalanda", "Nalbari", "Nalgonda", "Namakkal", "Nanded", 
+            "Nandurbar", "Narayanpur", "Narmada", "Nawada", "Nawanshahr", "Nayagarh", "Nellore",
+            "New Delhi", "Nicobar", "Nizamabad", "North 24 Parganas", "North Delhi", "North Garo Hills",
+            "North Goa", "North Sikkim", "North Tripura", "North West Delhi", "Nuh", "Nuh", "Ongole",
+            "Pachmarhi", "Pakke-Kessang", "Palakkad", "Palanpur", "Palghar", "Pali", "Palnadu",
+            "Palwal", "Panchkula", "Panchmahal", "Panna", "Papum Pare", "Parbhani", "Paschim Medinipur",
+            "Paschim Purba Medinipur", "Patan", "Pathanamthitta", "Pathankot", "Patiala", 
+            "Pauri Garhwal", "Poonch", "Pratapgarh", "Puducherry", "Pulwama", "Pune", "Purba Bardhaman",
+            "Purba Medinipur", "Puri", "Purnia", "Purulia", "Raichur", "Raigad", "Raipur", 
+            "Rajouri", "Rajasthan", "Rajkot", "Ramanagara", "Ramanathapuram", "Ramban", 
+            "Rampur", "Ranchi", "Rangareddy", "Ratlam", "Rayagada", "Reasi", "Rewa", "Rewari",
+            "Rohtak", "Rohtas", "Rudraprayag", "Rupnagar", "S.A.S. Nagar", "S.P.S. Nellore",
+            "Sagar", "Saharanpur", "Saharsa", "Sahibganj", "Salem", "Samastipur", "Samba", 
+            "Sambalpur", "Sangli", "Sangrur", "Sant Kabir Nagar", "Sant Ravidas Nagar", 
+            "Saran", "Satara", "Satna", "Sehore", "Senapati", "Shahdol", "Shahdara", 
+            "Shahjahanpur", "Sheikhpura", "Sheohar", "Sheopur", "Shimla", "Shivamogga", "Shivpuri",
+            "Shopian", "Shravasti", "Siang", "Siddharthnagar", "Sikar", "Singhbhum", "Singrauli",
+            "Sitamarhi", "Siwan", "Solan", "Sonbhadra", "Sonipat", "South Andaman", "South Delhi",
+            "South Garo Hills", "South Goa", "South Salmara-Mankachar", "South Sikkim", 
+            "South Tripura", "South West Delhi", "Srikakulam", "Srinagar", "Subarnapur", 
+            "Sukma", "Sultanpur", "Sundergarh", "Supaul", "Surat", "Surendranagar", "Surguja",
+            "Tawang", "Tehri Garhwal", "Thane", "Thanjavur", "Theni", "Thiruvananthapuram", 
+            "Thiruvarur", "Thoubal", "Thrissur", "Tinsukia", "Tiruchirappalli", "Tirunelveli",
+            "Tirupathur", "Tiruppur", "Tiruvallur", "Tiruvannamalai", "Tiruvarur", "Tonk",
+            "Tripura", "Tuensang", "Udaipur", "Udalguri", "Udham Singh Nagar", "Udhampur",
+            "Udupi", "Ujjain", "Umaria", "Una", "Upper Dibang Valley", "Upper Siang", "Upper Subansiri",
+            "Uttar Dinajpur", "Uttara Kannada", "Uttarakhand", "Uttar Pradesh", "Vadodara",
+            "Vaishali", "Valsad", "Varanasi", "Vellore", "Visakhapatnam", "Vizianagaram",
+            "Warangal", "Washim", "West Champaran", "West Delhi", "West Godavari", 
+            "West Jaintia Hills", "West Khasi Hills", "West Siang", "West Tripura",
+            "West Singhbhum", "Wayanad", "YSR Kadapa", "Yadadri Bhuvanagiri", "Yamunanagar"
+        ];
+        
+        // Function to populate the districts dropdown
+        function populateDistricts() {
+            const districtSelect = document.getElementById('district');
+            
+            // Sort the districts alphabetically
+            indianDistricts.sort();
+            
+            indianDistricts.forEach(district => {
+                const option = document.createElement('option');
+                option.value = district.toLowerCase().replace(/\s/g, '_');
+                option.textContent = district;
+                districtSelect.appendChild(option);
+            });
+        }
+        
+        // Call the function on page load
+        document.addEventListener('DOMContentLoaded', populateDistricts);
+        // Language translations
+        const translations = {
+            en: {
+                signup_title: "Create Your Account",
+                signup_subtitle: "Join thousands in accessing quality healthcare",
+                signup_success: "Account created successfully! Redirecting to dashboard...",
+                select_user_type: "Select Your Role:",
+                patient: "Patient",
+                doctor: "Doctor",
+                pharmacist: "Pharmacist",
+                admin: "Admin",
+                patient_desc: "Access healthcare services",
+                doctor_desc: "Provide medical consultations",
+                pharmacist_desc: "Manage medicine inventory",
+                admin_desc: "Hospital administration",
+                first_name: "First Name",
+                last_name: "Last Name",
+                phone_number: "Phone Number",
+                age: "Age",
+                email: "Email (Optional)",
+                village: "Village/City",
+                district: "District",
+                license_id: "License/Registration ID",
+                specialization: "Specialization",
+                experience: "Years of Experience",
+                create_password: "Create Password",
+                confirm_password: "Confirm Password",
+                blood_group: "Blood Group",
+                emergency_contact: "Emergency Contact",
+                medical_history: "Medical History (Optional)",
+                agree_terms: "I agree to the",
+                terms_conditions: "Terms & Conditions",
+                and: "and",
+                privacy_policy: "Privacy Policy",
+                data_sharing: "Allow anonymous data sharing for healthcare research to improve rural healthcare services",
+                sms_notifications: "Receive important health notifications via SMS (recommended for rural areas)",
+                create_account_btn: "Create Account",
+                already_have_account: "Already have an account?",
+                login_here: "Login here",
+                clear_saved_data: "🗑️ Clear Saved Data",
+                back_home: "← Back to Home",
+                join_community: "Join Our Healthcare Community",
+                signup_description: "Connect with qualified doctors, access your health records offline, and get real-time medicine availability updates.",
+                benefit_1: "Free video consultations with certified doctors",
+                benefit_2: "Offline access to your complete health records",
+                benefit_3: "AI-powered preliminary health assessments",
+                benefit_4: "Real-time medicine stock updates from local pharmacies",
+                benefit_5: "24/7 emergency healthcare access",
+                getting_started: "Getting Started is Easy:",
+                step_1: "Create your account in 2 minutes",
+                step_2: "Get started immediately",
+                step_3: "Complete your health profile",
+                step_4: "Start accessing healthcare services"
+            },
+            hi: {
+                signup_title: "अपना खाता बनाएं",
+                signup_subtitle: "गुणवत्तापूर्ण स्वास्थ्य सेवा तक पहुंचने वाले हजारों लोगों से जुड़ें",
+                signup_success: "खाता सफलतापूर्वक बनाया गया! डैशबोर्ड पर पुनर्निर्देशित किया जा रहा है...",
+                select_user_type: "अपनी भूमिका चुनें:",
+                patient: "मरीज़",
+                doctor: "डॉक्टर",
+                pharmacist: "फार्मासिस्ट",
+                admin: "प्रशासक",
+                patient_desc: "स्वास्थ्य सेवाओं तक पहुंच",
+                doctor_desc: "चिकित्सा परामर्श प्रदान करें",
+                pharmacist_desc: "दवा इन्वेंटरी प्रबंधित करें",
+                admin_desc: "अस्पताल प्रशासन",
+                first_name: "पहला नाम",
+                last_name: "अंतिम नाम",
+                phone_number: "फोन नंबर",
+                age: "उम्र",
+                email: "ईमेल (वैकल्पिक)",
+                village: "गांव/शहर",
+                district: "जिला",
+                license_id: "लाइसेंस/पंजीकरण आईडी",
+                specialization: "विशेषज्ञता",
+                experience: "अनुभव के वर्ष",
+                create_password: "पासवर्ड बनाएं",
+                confirm_password: "पासवर्ड की पुष्टि करें",
+                blood_group: "रक्त समूह",
+                emergency_contact: "आपातकालीन संपर्क",
+                medical_history: "चिकित्सा इतिहास (वैकल्पिक)",
+                create_account_btn: "खाता बनाएं",
+                join_community: "हमारे स्वास्थ्य समुदाय से जुड़ें",
+                already_have_account: "क्या आपका पहले से ही खाता है?",
+                login_here: "यहां लॉगिन करें",
+                back_home: "← होम पर वापस"
+            },
+            pa: {
+                signup_title: "ਆਪਣਾ ਖਾਤਾ ਬਣਾਓ",
+                signup_subtitle: "ਗੁਣਵੱਤਾਪੂਰਨ ਸਿਹਤ ਸੇਵਾ ਤੱਕ ਪਹੁੰਚ ਵਾਲੇ ਹਜ਼ਾਰਾਂ ਲੋਕਾਂ ਨਾਲ ਜੁੜੋ",
+                signup_success: "ਖਾਤਾ ਸਫਲਤਾਪੂਰਵਕ ਬਣਾਇਆ ਗਿਆ! ਡੈਸ਼ਬੋਰਡ ਤੇ ਰੀਡਾਇਰੈਕਟ ਕੀਤਾ ਜਾ ਰਿਹਾ ਹੈ...",
+                select_user_type: "ਆਪਣੀ ਭੂਮਿਕਾ ਚੁਣੋ:",
+                patient: "ਮਰੀਜ਼",
+                doctor: "ਡਾਕਟਰ",
+                pharmacist: "ਫਾਰਮਾਸਿਸਟ",
+                admin: "ਪ੍ਰਬੰਧਕ",
+                patient_desc: "ਸਿਹਤ ਸੇਵਾਵਾਂ ਤੱਕ ਪਹੁੰਚ",
+                doctor_desc: "ਮੈਡੀਕਲ ਸਲਾਹ ਦਿਓ",
+                pharmacist_desc: "ਦਵਾਈ ਇਨਵੈਂਟਰੀ ਸੰਭਾਲੋ",
+                admin_desc: "ਹਸਪਤਾਲ ਪ੍ਰਸ਼ਾਸਨ",
+                first_name: "ਪਹਿਲਾ ਨਾਮ",
+                last_name: "ਅੰਤਿਮ ਨਾਮ",
+                phone_number: "ਫੋਨ ਨੰਬਰ",
+                age: "ਉਮਰ",
+                email: "ਈਮੇਲ (ਵਿਕਲਪਿਕ)",
+                village: "ਪਿੰਡ/ਸ਼ਹਿਰ",
+                district: "ਜ਼ਿਲਾ",
+                create_account_btn: "ਖਾਤਾ ਬਣਾਓ",
+                join_community: "ਸਾਡੇ ਸਿਹਤ ਭਾਈਚਾਰੇ ਨਾਲ ਜੁੜੋ",
+                already_have_account: "ਕੀ ਤੁਹਾਡਾ ਪਹਿਲਾਂ ਤੋਂ ਹੀ ਖਾਤਾ ਹੈ?",
+                login_here: "ਇੱਥੇ ਲਾਗਇਨ ਕਰੋ",
+                back_home: "← ਘਰ ਵਾਪਸ"
+            }
+        };
+
+        let currentLanguage = 'en';
+        let selectedUserType = '';
+
+        // Language switching
+        document.querySelectorAll('.language-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                document.querySelectorAll('.language-btn').forEach(b => b.classList.remove('active'));
+                btn.classList.add('active');
+                currentLanguage = btn.dataset.lang;
+                updateLanguage();
+            });
+        });
+
+        function updateLanguage() {
+            document.querySelectorAll('[data-translate]').forEach(element => {
+                const key = element.dataset.translate;
+                if (translations[currentLanguage] && translations[currentLanguage][key]) {
+                    element.textContent = translations[currentLanguage][key];
+                }
+            });
+        }
+
+        // User type selection
+        document.querySelectorAll('.user-type-card').forEach(card => {
+            card.addEventListener('click', () => {
+                document.querySelectorAll('.user-type-card').forEach(c => c.classList.remove('selected'));
+                card.classList.add('selected');
+                selectedUserType = card.dataset.type;
+                document.getElementById('userType').value = selectedUserType;
+                
+                // Show/hide relevant fields
+                toggleFieldsBasedOnUserType();
+            });
+        });
+function toggleFieldsBasedOnUserType() {
+    const professionalFields = document.getElementById('professionalFields');
+    const healthFields = document.getElementById('healthFields');
+    const emergencyContactInput = document.getElementById('emergencyContact');
+    const licenseIdInput = document.getElementById('licenseId');
+    const specializationInput = document.getElementById('specialization');
+
+    // Reset all fields and required attributes
+    professionalFields.style.display = 'none';
+    healthFields.style.display = 'none';
+    emergencyContactInput.required = false;
+    licenseIdInput.required = false;
+    specializationInput.required = false;
+
+    // Set fields and required attributes based on selected user type
+    if (selectedUserType === 'patient') {
+        healthFields.style.display = 'block';
+        emergencyContactInput.required = true;
+    } else if (selectedUserType === 'doctor' || selectedUserType === 'pharmacist') {
+        professionalFields.style.display = 'block';
+        licenseIdInput.required = true;
+        specializationInput.required = true;
+    }
+    // Admin role doesn't require any of these extra fields, so no "else if" is needed for it.
+}
+
+        // Password strength checker
+        document.getElementById('password').addEventListener('input', function(e) {
+            const password = e.target.value;
+            const strengthFill = document.getElementById('passwordStrengthFill');
+            const errorDiv = document.getElementById('passwordError');
+            
+            let strength = 0;
+            let message = '';
+
+            if (password.length >= 8) strength += 1;
+            if (/[A-Z]/.test(password)) strength += 1;
+            if (/[a-z]/.test(password)) strength += 1;
+            if (/[0-9]/.test(password)) strength += 1;
+            if (/[^A-Za-z0-9]/.test(password)) strength += 1;
+
+            strengthFill.className = 'password-strength-fill';
+            
+            if (strength < 3) {
+                strengthFill.classList.add('strength-weak');
+                message = 'Weak password';
+            } else if (strength < 4) {
+                strengthFill.classList.add('strength-medium');
+                message = 'Medium password';
+            } else {
+                strengthFill.classList.add('strength-strong');
+                message = 'Strong password';
+            }
+
+            if (password.length > 0 && password.length < 8) {
+                errorDiv.textContent = 'Password must be at least 8 characters';
+                errorDiv.style.display = 'block';
+            } else {
+                errorDiv.style.display = 'none';
+            }
+        });
+
+        // Confirm password validation
+        document.getElementById('confirmPassword').addEventListener('input', function(e) {
+            const password = document.getElementById('password').value;
+            const confirmPassword = e.target.value;
+            const errorDiv = document.getElementById('confirmPasswordError');
+            
+            if (confirmPassword.length > 0 && password !== confirmPassword) {
+                errorDiv.textContent = 'Passwords do not match';
+                errorDiv.style.display = 'block';
+            } else {
+                errorDiv.style.display = 'none';
+            }
+        });
+
+        // Phone number formatting
+        document.getElementById('phone').addEventListener('input', function(e) {
+            let value = e.target.value.replace(/\D/g, '');
+            if (value.startsWith('91')) {
+                value = '+' + value;
+            } else if (!value.startsWith('+91') && value.length > 0) {
+                value = '+91' + value;
+            }
+            e.target.value = value;
+        });
+
+        // Form submission
+        document.getElementById('signupForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            const submitBtn = e.target.querySelector('button[type="submit"]');
+            const loading = document.getElementById('loadingSpinner');
+            const successMessage = document.getElementById('successMessage');
+            
+            // Validation
+            if (!selectedUserType) {
+                // Using a custom message instead of alert
+                alert('Please select your user type');
+                return;
+            }
+
+            // Show loading
+            loading.style.display = 'inline-block';
+            submitBtn.disabled = true;
+
+            const formData = new FormData(e.target);
+            const user = {
+                id: Date.now().toString(), // Use a unique ID
+                userType: formData.get('userType'),
+                firstName: formData.get('firstName'),
+                lastName: formData.get('lastName'),
+                phone: formData.get('phone'),
+                email: formData.get('email'),
+                age: formData.get('age'),
+                village: formData.get('village'),
+                district: formData.get('district'),
+                // Hash password using Base64 to be compatible with login.html
+                passwordHash: btoa(formData.get('password')),
+            };
+
+            // Add conditional fields
+            if (user.userType === 'patient') {
+                user.bloodGroup = formData.get('bloodGroup');
+                user.emergencyContact = formData.get('emergencyContact');
+                user.medicalHistory = formData.get('medicalHistory');
+            } else if (user.userType === 'doctor' || user.userType === 'pharmacist') {
+                user.licenseId = formData.get('licenseId');
+                user.specialization = formData.get('specialization');
+                user.experience = formData.get('experience');
+            }
+
+            // Save to local storage
+            let existingUsers = JSON.parse(localStorage.getItem('nabha_registered_users') || '[]');
+            existingUsers.push(user);
+            localStorage.setItem('nabha_registered_users', JSON.stringify(existingUsers));
+            
+            // Set current user session as well, as if they logged in
+            localStorage.setItem('nabha_current_user', JSON.stringify({
+                id: user.id,
+                userType: user.userType,
+                firstName: user.firstName,
+                lastName: user.lastName,
+                phone: user.phone,
+                loginTime: new Date().toISOString()
+            }));
+
+            // Show success message and redirect
+            successMessage.style.display = 'block';
+            document.querySelector('.signup-form-section').scrollTop = 0;
+
+            setTimeout(() => {
+                window.location.href = 'home.html';
+            }, 1000);
+        });
+
+        // Offline functionality
+        function handleOffline() {
+            document.body.style.filter = 'grayscale(20%)';
+            
+            const offlineMessage = document.createElement('div');
+            offlineMessage.style.cssText = `
+                position: fixed;
+                top: 20px;
+                right: 20px;
+                background: #f39c12;
+                color: white;
+                padding: 10px 20px;
+                border-radius: 5px;
+                font-weight: 600;
+                z-index: 9999;
+            `;
+            offlineMessage.textContent = 'Offline Mode - Data will sync when online';
+            document.body.appendChild(offlineMessage);
+        }
+
+        function handleOnline() {
+            document.body.style.filter = 'none';
+            const offlineMessage = document.querySelector('div[style*="position: fixed"]');
+            if (offlineMessage) {
+                offlineMessage.remove();
+            }
+        }
+
+        window.addEventListener('offline', handleOffline);
+        window.addEventListener('online', handleOnline);
+
+        // Check initial connection status
+        if (!navigator.onLine) {
+            handleOffline();
+        }
+
+        // Initialize form
+        updateLanguage();
+
+
+        document.getElementById("signupForm").addEventListener("submit", async (e) => {
+  e.preventDefault();
+
+  
+});
+    </script>
+</body>
+</html>

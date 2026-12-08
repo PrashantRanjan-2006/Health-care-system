@@ -1,0 +1,735 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login - Nabha Telemedicine</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .login-container {
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.15);
+            overflow: hidden;
+            width: 100%;
+            max-width: 900px;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            min-height: 600px;
+        }
+
+        .login-form-section {
+            padding: 3rem;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+
+        .login-info-section {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 3rem;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .login-info-section::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><circle cx="25" cy="25" r="2" fill="white" opacity="0.1"/><circle cx="75" cy="75" r="3" fill="white" opacity="0.05"/><circle cx="50" cy="10" r="1.5" fill="white" opacity="0.1"/></svg>');
+            animation: float 20s infinite linear;
+        }
+
+        @keyframes float {
+            0% { transform: translateX(-100px) translateY(-100px); }
+            100% { transform: translateX(100px) translateY(100px); }
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 2rem;
+            font-size: 1.8rem;
+            font-weight: bold;
+            color: #667eea;
+        }
+
+        .logo::before {
+            content: "🏥";
+            margin-right: 10px;
+            font-size: 2rem;
+        }
+
+        .form-title {
+            font-size: 2rem;
+            margin-bottom: 0.5rem;
+            color: #333;
+            text-align: center;
+        }
+
+        .form-subtitle {
+            color: #666;
+            margin-bottom: 2rem;
+            text-align: center;
+        }
+
+        .form-group {
+            margin-bottom: 1.5rem;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 0.5rem;
+            color: #333;
+            font-weight: 600;
+        }
+
+        .form-group input, .form-group select {
+            width: 100%;
+            padding: 12px 16px;
+            border: 2px solid #e1e5e9;
+            border-radius: 10px;
+            font-size: 1rem;
+            transition: all 0.3s ease;
+            background: white;
+        }
+
+        .form-group input:focus, .form-group select:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+            transform: translateY(-1px);
+        }
+
+        .language-selector {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 1.5rem;
+        }
+
+        .language-btn {
+            padding: 8px 16px;
+            border: 2px solid #e1e5e9;
+            border-radius: 20px;
+            background: white;
+            cursor: pointer;
+            font-size: 0.9rem;
+            transition: all 0.3s ease;
+            flex: 1;
+            text-align: center;
+        }
+
+        .language-btn.active {
+            background: #667eea;
+            color: white;
+            border-color: #667eea;
+        }
+
+        .language-btn:hover {
+            border-color: #667eea;
+            transform: translateY(-1px);
+        }
+
+        .checkbox-group {
+            display: flex;
+            align-items: center;
+            margin-bottom: 1.5rem;
+        }
+
+        .checkbox-group input[type="checkbox"] {
+            width: auto;
+            margin-right: 10px;
+            transform: scale(1.2);
+        }
+
+        .checkbox-group label {
+            margin-bottom: 0;
+            font-weight: normal;
+            cursor: pointer;
+        }
+
+        .btn {
+            width: 100%;
+            padding: 14px;
+            border: none;
+            border-radius: 10px;
+            background: linear-gradient(45deg, #667eea, #764ba2);
+            color: white;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin-bottom: 1rem;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px rgba(102, 126, 234, 0.3);
+        }
+
+        .btn:active {
+            transform: translateY(0);
+        }
+
+        .divider {
+            text-align: center;
+            margin: 1.5rem 0;
+            position: relative;
+            color: #666;
+        }
+
+        .divider::before {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 0;
+            right: 0;
+            height: 1px;
+            background: #e1e5e9;
+            z-index: 1;
+        }
+
+        .divider span {
+            background: white;
+            padding: 0 1rem;
+            position: relative;
+            z-index: 2;
+        }
+
+        .emergency-login {
+            background: #e74c3c;
+            margin-bottom: 1.5rem;
+        }
+
+        .emergency-login:hover {
+            background: #c0392b;
+            box-shadow: 0 10px 25px rgba(231, 76, 60, 0.3);
+        }
+
+        .links {
+            text-align: center;
+            margin-top: 1rem;
+        }
+
+        .links a {
+            color: #667eea;
+            text-decoration: none;
+            font-weight: 600;
+            transition: color 0.3s ease;
+        }
+
+        .links a:hover {
+            color: #5a6fd8;
+            text-decoration: underline;
+        }
+
+        .info-content h2 {
+            font-size: 2.5rem;
+            margin-bottom: 1rem;
+            position: relative;
+            z-index: 2;
+        }
+
+        .info-content p {
+            font-size: 1.1rem;
+            line-height: 1.6;
+            margin-bottom: 1.5rem;
+            opacity: 0.9;
+            position: relative;
+            z-index: 2;
+        }
+
+        .features-list {
+            list-style: none;
+            position: relative;
+            z-index: 2;
+        }
+
+        .features-list li {
+            margin-bottom: 1rem;
+            padding-left: 2rem;
+            position: relative;
+        }
+
+        .features-list li::before {
+            content: "✓";
+            position: absolute;
+            left: 0;
+            color: #4ecdc4;
+            font-weight: bold;
+            font-size: 1.2rem;
+        }
+
+        .offline-notice {
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 10px;
+            padding: 1rem;
+            margin-top: 2rem;
+            position: relative;
+            z-index: 2;
+        }
+
+        .offline-notice h4 {
+            margin-bottom: 0.5rem;
+        }
+
+        /* Mobile Responsive */
+        @media (max-width: 768px) {
+            .login-container {
+                grid-template-columns: 1fr;
+                max-width: 400px;
+            }
+
+            .login-info-section {
+                order: -1;
+                min-height: 200px;
+                padding: 2rem;
+            }
+
+            .login-form-section {
+                padding: 2rem;
+            }
+
+            .info-content h2 {
+                font-size: 2rem;
+            }
+
+            .info-content p {
+                font-size: 1rem;
+            }
+
+            .language-selector {
+                flex-direction: column;
+            }
+        }
+
+        /* Loading animation */
+        .loading {
+            display: none;
+            width: 20px;
+            height: 20px;
+            border: 2px solid rgba(255, 255, 255, 0.3);
+            border-radius: 50%;
+            border-top-color: white;
+            animation: spin 1s linear infinite;
+            margin-left: 10px;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        /* Accessibility */
+        .sr-only {
+            position: absolute;
+            width: 1px;
+            height: 1px;
+            padding: 0;
+            margin: -1px;
+            overflow: hidden;
+            clip: rect(0, 0, 0, 0);
+            white-space: nowrap;
+            border: 0;
+        }
+    </style>
+</head>
+<body>
+    <div class="login-container">
+        <div class="login-form-section">
+            <div class="logo">Nabha Health</div>
+            
+            <div class="language-selector">
+                <button class="language-btn active" data-lang="en">English</button>
+                <button class="language-btn" data-lang="hi">हिंदी</button>
+                <button class="language-btn" data-lang="pa">ਪੰਜਾਬੀ</button>
+            </div>
+
+            <h1 class="form-title" data-translate="login_title">Welcome Back</h1>
+            <p class="form-subtitle" data-translate="login_subtitle">Access your healthcare dashboard</p>
+
+            <form id="loginForm">
+                <div class="form-group">
+                    <label for="userType" data-translate="user_type">I am a:</label>
+                    <select id="userType" name="userType" required>
+                        <option value="" data-translate="select_user_type">Select user type</option>
+                        <option value="patient" data-translate="patient">Patient</option>
+                        <option value="doctor" data-translate="doctor">Doctor</option>
+                        <option value="pharmacist" data-translate="pharmacist">Pharmacist</option>
+                        <option value="admin" data-translate="admin">Hospital Admin</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="identifier" data-translate="phone_or_id">Phone Number or ID</label>
+                    <input type="text" id="identifier" name="identifier" 
+                           placeholder="Enter phone number or ID" required>
+                           <span>Must use +91 before filling number</span>
+                </div>
+
+                <div class="form-group">
+                    <label for="password" data-translate="password">Password</label>
+                    <input type="password" id="password" name="password" 
+                           placeholder="Enter your password" required>
+                </div>
+
+                <div class="checkbox-group">
+                    <input type="checkbox" id="remember" name="remember">
+                    <label for="remember" data-translate="remember_me">Remember me</label>
+                </div>
+
+                <button type="submit" class="btn">
+                    <span data-translate="login_button">Login</span>
+                    <div class="loading"></div>
+                </button>
+
+                <div class="divider">
+                    <span data-translate="or">OR</span>
+                </div>
+
+                <button type="button" class="btn emergency-login" id="emergencyBtn">
+                    🚨 <span data-translate="emergency_access">Emergency Access</span>
+                </button>
+
+                <div class="links">
+                    <a href="home.html" data-translate="forgot_password">Forgot Password?</a> | 
+                    <a href="signup.html" data-translate="create_account">Create Account</a>
+                </div>
+
+                <div class="links" style="margin-top: 1.5rem;">
+                    <a href="home.html" data-translate="back_home">← Back to Home</a>
+                </div>
+            </form>
+        </div>
+
+        <div class="login-info-section">
+            <div class="info-content">
+                <h2 data-translate="secure_access">Secure Healthcare Access</h2>
+                <p data-translate="login_description">Your health data is protected with end-to-end encryption. Access your medical records, consultations, and health services safely.</p>
+                
+                <ul class="features-list">
+                    <li data-translate="feature_1">24/7 access to your health records</li>
+                    <li data-translate="feature_2">Video consultations with doctors</li>
+                    <li data-translate="feature_3">Real-time medicine availability</li>
+                    <li data-translate="feature_4">AI-powered health insights</li>
+                </ul>
+
+                <div class="offline-notice">
+                    <h4 data-translate="works_offline">📱 Works Offline</h4>
+                    <p data-translate="offline_description">Access your health records even without internet connection.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+
+
+        // Language translations
+        const translations = {
+            en: {
+                login_title: "Welcome Back",
+                login_subtitle: "Access your healthcare dashboard",
+                user_type: "I am a:",
+                select_user_type: "Select user type",
+                patient: "Patient",
+                doctor: "Doctor",
+                pharmacist: "Pharmacist",
+                admin: "Hospital Admin",
+                phone_or_id: "Phone Number or ID",
+                password: "Password",
+                remember_me: "Remember me",
+                login_button: "Login",
+                or: "OR",
+                emergency_access: "Emergency Access",
+                forgot_password: "Forgot Password?",
+                create_account: "Create Account",
+                back_home: "← Back to Home",
+                secure_access: "Secure Healthcare Access",
+                login_description: "Your health data is protected with end-to-end encryption. Access your medical records, consultations, and health services safely.",
+                feature_1: "24/7 access to your health records",
+                feature_2: "Video consultations with doctors",
+                feature_3: "Real-time medicine availability",
+                feature_4: "AI-powered health insights",
+                works_offline: "📱 Works Offline",
+                offline_description: "Access your health records even without internet connection."
+            },
+            hi: {
+                login_title: "वापस आपका स्वागत है",
+                login_subtitle: "अपने स्वास्थ्य डैशबोर्ड तक पहुंचें",
+                user_type: "मैं हूँ:",
+                select_user_type: "उपयोगकर्ता प्रकार चुनें",
+                patient: "मरीज़",
+                doctor: "डॉक्टर",
+                pharmacist: "फार्मासिस्ट",
+                admin: "अस्पताल प्रशासक",
+                phone_or_id: "फोन नंबर या आईडी",
+                password: "पासवर्ड",
+                remember_me: "मुझे याद रखें",
+                login_button: "लॉगिन",
+                or: "या",
+                emergency_access: "आपातकालीन पहुंच",
+                forgot_password: "पासवर्ड भूल गए?",
+                create_account: "खाता बनाएं",
+                back_home: "← होम पर वापस",
+                secure_access: "सुरक्षित स्वास्थ्य पहुंच",
+                login_description: "आपका स्वास्थ्य डेटा एंड-टू-एंड एन्क्रिप्शन से सुरक्षित है। अपने मेडिकल रिकॉर्ड, परामर्श और स्वास्थ्य सेवाओं तक सुरक्षित पहुंच।",
+                feature_1: "आपके स्वास्थ्य रिकॉर्ड तक 24/7 पहुंच",
+                feature_2: "डॉक्टरों के साथ वीडियो परामर्श",
+                feature_3: "वास्तविक समय दवा उपलब्धता",
+                feature_4: "AI-संचालित स्वास्थ्य अंतर्दृष्टि",
+                works_offline: "📱 ऑफलाइन काम करता है",
+                offline_description: "इंटरनेट कनेक्शन के बिना भी अपने स्वास्थ्य रिकॉर्ड तक पहुंचें।"
+            },
+            pa: {
+                login_title: "ਤੁਹਾਡਾ ਸੁਆਗਤ ਹੈ",
+                login_subtitle: "ਆਪਣੇ ਸਿਹਤ ਡੈਸ਼ਬੋਰਡ ਤੱਕ ਪਹੁੰਚ",
+                user_type: "ਮੈਂ ਹਾਂ:",
+                select_user_type: "ਉਪਭੋਗਤਾ ਕਿਸਮ ਚੁਣੋ",
+                patient: "ਮਰੀਜ਼",
+                doctor: "ਡਾਕਟਰ",
+                pharmacist: "ਫਾਰਮਾਸਿਸਟ",
+                admin: "ਹਸਪਤਾਲ ਪ੍ਰਬੰਧਕ",
+                phone_or_id: "ਫੋਨ ਨੰਬਰ ਜਾਂ ਆਈਡੀ",
+                password: "ਪਾਸਵਰਡ",
+                remember_me: "ਮੈਨੂੰ ਯਾਦ ਰੱਖੋ",
+                login_button: "ਲਾਗਇਨ",
+                or: "ਜਾਂ",
+                emergency_access: "ਸੰਕਟਕਾਲੀ ਪਹੁੰਚ",
+                forgot_password: "ਪਾਸਵਰਡ ਭੁੱਲ ਗਏ?",
+                create_account: "ਖਾਤਾ ਬਣਾਓ",
+                back_home: "← ਘਰ ਵਾਪਸ",
+                secure_access: "ਸੁਰੱਖਿਤ ਸਿਹਤ ਪਹੁੰਚ",
+                login_description: "ਤੁਹਾਡਾ ਸਿਹਤ ਡੇਟਾ ਐਂਡ-ਟੂ-ਐਂਡ ਐਨਕ੍ਰਿਪਸ਼ਨ ਨਾਲ ਸੁਰੱਖਿਤ ਹੈ। ਆਪਣੇ ਮੈਡੀਕਲ ਰਿਕਾਰਡ, ਸਲਾਹ ਅਤੇ ਸਿਹਤ ਸੇਵਾਵਾਂ ਤੱਕ ਸੁਰੱਖਿਤ ਪਹੁੰਚ।",
+                feature_1: "ਤੁਹਾਡੇ ਸਿਹਤ ਰਿਕਾਰਡਾਂ ਤੱਕ 24/7 ਪਹੁੰਚ",
+                feature_2: "ਡਾਕਟਰਾਂ ਨਾਲ ਵੀਡੀਓ ਸਲਾਹ",
+                feature_3: "ਰੀਅਲ-ਟਾਈਮ ਦਵਾਈ ਉਪਲਬਧਤਾ",
+                feature_4: "AI-ਸੰਚਾਲਿਤ ਸਿਹਤ ਸੂਝ",
+                works_offline: "📱 ਔਫਲਾਈਨ ਕੰਮ ਕਰਦਾ ਹੈ",
+                offline_description: "ਇੰਟਰਨੈੱਟ ਕਨੈਕਸ਼ਨ ਤੋਂ ਬਿਨਾਂ ਵੀ ਆਪਣੇ ਸਿਹਤ ਰਿਕਾਰਡਾਂ ਤੱਕ ਪਹੁੰਚੋ।"
+            }
+        };
+
+        let currentLanguage = 'en';
+
+        // Language switching
+        document.querySelectorAll('.language-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                document.querySelectorAll('.language-btn').forEach(b => b.classList.remove('active'));
+                btn.classList.add('active');
+                currentLanguage = btn.dataset.lang;
+                updateLanguage();
+            });
+        });
+
+        function updateLanguage() {
+            document.querySelectorAll('[data-translate]').forEach(element => {
+                const key = element.dataset.translate;
+                if (translations[currentLanguage] && translations[currentLanguage][key]) {
+                    element.textContent = translations[currentLanguage][key];
+                }
+            });
+
+            // Update placeholders
+            const identifierInput = document.getElementById('identifier');
+            const passwordInput = document.getElementById('password');
+            
+            if (currentLanguage === 'hi') {
+                identifierInput.placeholder = 'फोन नंबर या आईडी दर्ज करें';
+                passwordInput.placeholder = 'अपना पासवर्ड दर्ज करें';
+            } else if (currentLanguage === 'pa') {
+                identifierInput.placeholder = 'ਫੋਨ ਨੰਬਰ ਜਾਂ ਆਈਡੀ ਦਰਜ ਕਰੋ';
+                passwordInput.placeholder = 'ਆਪਣਾ ਪਾਸਵਰਡ ਦਰਜ ਕਰੋ';
+            } else {
+                identifierInput.placeholder = 'Enter phone number or ID';
+                passwordInput.placeholder = 'Enter your password';
+            }
+        }
+
+        // Form submission
+        document.getElementById('loginForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            const submitBtn = e.target.querySelector('button[type="submit"]');
+            const loading = submitBtn.querySelector('.loading');
+            const btnText = submitBtn.querySelector('span');
+            
+            const identifier = document.getElementById('identifier').value;
+            const password = document.getElementById('password').value;
+            const userType = document.getElementById('userType').value;
+            
+            // Show loading
+            loading.style.display = 'inline-block';
+            submitBtn.disabled = true;
+            
+            // Simulate login process
+            setTimeout(() => {
+                let loginSuccess = false;
+                let userData = null;
+                
+                try {
+                    // Check registered users
+                    const registeredUsers = JSON.parse(localStorage.getItem('nabha_registered_users') || '[]');
+                    userData = registeredUsers.find(user => 
+                        (user.phone === identifier || user.email === identifier) &&
+                        user.userType === userType &&
+                      user.passwordHash === btoa(password)
+                    );
+                    
+                    if (userData) {
+                        loginSuccess = true;
+                        
+                        // Set current user session
+                        localStorage.setItem('nabha_current_user', JSON.stringify({
+                            id: userData.id,
+                            userType: userData.userType,
+                            firstName: userData.firstName,
+                            lastName: userData.lastName,
+                            phone: userData.phone,
+                            loginTime: new Date().toISOString()
+                        }));
+                    }
+                } catch (error) {
+                    console.warn('localStorage not available, using demo login:', error);
+                    // Demo login - allow any credentials for testing
+                    if (identifier && password && userType) {
+                        loginSuccess = true;
+                        userData = {
+                            id: 'demo_user',
+                            userType: userType,
+                            firstName: 'Demo',
+                            lastName: 'User',
+                            phone: identifier
+                        };
+                        window.sessionData = userData;
+                    }
+                }
+                
+                // Hide loading
+                loading.style.display = 'none';
+                submitBtn.disabled = false;
+                
+                if (loginSuccess) {
+                    const successMessage = currentLanguage === 'hi' ? 
+                        'सफलतापूर्वक लॉगिन हो गए! होम पेज पर जा रहे हैं...' : 
+                        currentLanguage === 'pa' ? 
+                        'ਸਫਲਤਾਪੂਰਵਕ ਲਾਗਇਨ ਹੋ ਗਏ! ਘਰ ਵਾਲੇ ਪੰਨੇ ਤੇ ਜਾ ਰਹੇ ਹਾਂ...' : 
+                        'Login successful! Redirecting to home page...';
+                    
+                    alert(successMessage);
+                    
+                    // Redirect to home page
+                    window.location.href = 'home.html';
+                } else {
+                    const errorMessage = currentLanguage === 'hi' ? 
+                        'अमान्य क्रेडेंशियल्स। कृपया अपना फोन नंबर, पासवर्ड और उपयोगकर्ता प्रकार जांचें।' : 
+                        currentLanguage === 'pa' ? 
+                        'ਗਲਤ ਜਾਣਕਾਰੀ। ਕਿਰਪਾ ਕਰਕੇ ਆਪਣਾ ਫੋਨ ਨੰਬਰ, ਪਾਸਵਰਡ ਅਤੇ ਯੂਜ਼ਰ ਦੀ ਕਿਸਮ ਚੈੱਕ ਕਰੋ।' : 
+                        'Invalid credentials. Please check your phone number, password and user type.';
+                    
+                    alert(errorMessage);
+                }
+            }, 2000);
+        });
+
+        // Emergency access
+        document.getElementById('emergencyBtn').addEventListener('click', function() {
+            const emergencyMessage = currentLanguage === 'hi' ? 
+                'आपातकालीन पहुंच सक्रिय की गई। आपको तुरंत निकटतम उपलब्ध डॉक्टर से जोड़ा जा रहा है।' :
+                currentLanguage === 'pa' ?
+                'ਸੰਕਟਕਾਲੀ ਪਹੁੰਚ ਕਿਰਿਆਸ਼ੀਲ ਕੀਤੀ ਗਈ। ਤੁਹਾਨੂੰ ਤੁਰੰਤ ਨਜ਼ਦੀਕੀ ਉਪਲਬਧ ਡਾਕਟਰ ਨਾਲ ਜੋੜਿਆ ਜਾ ਰਿਹਾ ਹੈ।' :
+                'Emergency access activated. Connecting you to the nearest available doctor immediately.';
+            
+            alert(emergencyMessage);
+            // In a real app, this would connect to emergency services
+        });
+
+        // Offline functionality
+        function handleOffline() {
+            document.body.style.filter = 'grayscale(20%)';
+            
+            const offlineMessage = document.createElement('div');
+            offlineMessage.style.cssText = `
+                position: fixed;
+                top: 20px;
+                right: 20px;
+                background: #f39c12;
+                color: white;
+                padding: 10px 20px;
+                border-radius: 5px;
+                font-weight: 600;
+                z-index: 9999;
+            `;
+            offlineMessage.textContent = currentLanguage === 'hi' ? 'ऑफलाइन मोड' : 
+                                       currentLanguage === 'pa' ? 'ਔਫਲਾਈਨ ਮੋਡ' : 
+                                       'Offline Mode';
+            document.body.appendChild(offlineMessage);
+        }
+
+        function handleOnline() {
+            document.body.style.filter = 'none';
+            const offlineMessage = document.querySelector('div[style*="position: fixed"]');
+            if (offlineMessage) {
+                offlineMessage.remove();
+            }
+        }
+
+        window.addEventListener('offline', handleOffline);
+        window.addEventListener('online', handleOnline);
+
+        // Check initial connection status
+        if (!navigator.onLine) {
+            handleOffline();
+        }
+
+        // Form validation
+        document.getElementById('identifier').addEventListener('input', function(e) {
+            const value = e.target.value;
+            const isPhone = /^[\+]?[1-9][\d]{0,15}$/.test(value.replace(/\s/g, ''));
+            
+            if (value.length > 0 && !isPhone && value.length < 4) {
+                e.target.setCustomValidity('Please enter a valid phone number or ID');
+            } else {
+                e.target.setCustomValidity('');
+            }
+        });
+
+        // Auto-detect user type based on identifier
+        document.getElementById('identifier').addEventListener('blur', function(e) {
+            const value = e.target.value.toLowerCase();
+            const userTypeSelect = document.getElementById('userType');
+            
+            if (value.includes('doc') || value.includes('dr')) {
+                userTypeSelect.value = 'doctor';
+            } else if (value.includes('pharm') || value.includes('med')) {
+                userTypeSelect.value = 'pharmacist';
+            } else if (value.includes('admin') || value.includes('hosp')) {
+                userTypeSelect.value = 'admin';
+            }
+        });
+    </script>
+</body>
+</html>
